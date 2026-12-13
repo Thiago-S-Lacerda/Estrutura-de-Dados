@@ -1,34 +1,5 @@
-/* ============================================================
-   ArvoreBusca.h
-   Estrutura de Dados I - UFPB - Aula 16
-   Arvore binaria de busca (ABB): para todo no x, toda chave da
-   subarvore esquerda e menor que x->chave e toda chave da
-   subarvore direita e maior.
-
-   Referencias: CORMEN et al., capitulo 12; WEISS, capitulo 4.
-   O codigo segue os slides da aula (forma classica dos
-   algoritmos), e nao o codigo do livro do Backes.
-
-   Convencoes:
-   - a arvore e acessada por um ponteiro No *raiz;
-   - arvore vazia equivale a raiz == NULL;
-   - chaves distintas: inserir uma chave repetida nao altera
-     a arvore;
-   - funcoes que podem mudar a raiz devolvem a nova raiz da
-     subarvore, e o chamador reatribui o ponteiro:
-         raiz = inserir(raiz, 50);
-         raiz = remover(raiz, 50);
-   - altura de uma folha = 0; altura da arvore vazia = -1.
-
-   O tipo No continua visivel, como na pasta 10, porque os
-   slides e os exercicios percorrem a arvore pelos campos.
-   Aqui, porem, a arvore so deve ser alterada pelas funcoes
-   inserir e remover: uma ligacao feita a mao pode quebrar a
-   propriedade da ABB.
-   ============================================================ */
-
-#ifndef ARVORE_BUSCA_H
-#define ARVORE_BUSCA_H
+#ifndef ARVORE_AVL_H
+#define ARVORE_AVL_H
 
 struct aluno {
    int matricula;
@@ -36,18 +7,25 @@ struct aluno {
    char nome[40];
 };
 
-typedef struct No* Arvore;
+typedef struct no {
+    int fb;             /* fator de balanceamento de cada no*/
+    struct no *esq;     /* chaves menores */
+    struct no *dir;     /* chaves maiores */
+    struct aluno dados; /* tipo armazenado por cada no*/
+} No;
+
+typedef struct no *Arvore;
 
 /* --- criacao e destruicao ---------------------------------- */
 
-Arvore* criar_Arvore();
+Arvore* criar_Arvore(void);
 
-/* Aloca um no folha com a chave dada; NULL se o malloc falhar. */
-No* criarNo(struct aluno al);
-
-/* Libera todos os nos em pos-ordem. Depois da chamada, quem
-   chamou deve fazer raiz = NULL. Custo O(n). */
+/* Libera todos os nos em pos-ordem. Custo O(n). */
 void liberar(Arvore *raiz);
+
+int arvore_cheia(Arvore* arv);
+
+int arvore_vazia(Arvore* arv);
 
 /* --- consulta: custo O(h), um no por nivel ------------------- */
 
@@ -72,12 +50,12 @@ int remover(Arvore *raiz, int mat);
 /* --- percursos e medidas: custo O(n) ------------------------ */
 
 /* Em-ordem: imprime as chaves em ordem crescente. */
-void emOrdem(No *raiz);
+void imprimir_em_ordem(Arvore *arv);
 
 /* Pre-ordem: a raiz antes das subarvores; mostra a forma. */
-void preOrdem(No *raiz);
+void imprimir_em_pre_ordem(Arvore *arv);
 
 /* Arestas do caminho mais longo ate uma folha. */
-int altura(No *raiz);
+int altura_arvore(Arvore *arv);
 
 #endif
