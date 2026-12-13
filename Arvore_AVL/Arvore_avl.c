@@ -19,14 +19,15 @@ Arvore* criar_Arvore() {
     return arvore;
 }
 
-No* criarNo() {
-    No *novo = (No *) malloc(sizeof(No));
-    if (novo == NULL)
+No* criarNo(struct aluno al) {
+    No *folha = (No*) malloc(sizeof(No));
+    if (folha == NULL)
         return NULL;            /* sem memoria disponivel */
-    novo->esq = NULL;           /* todo no nasce folha */
-    novo->dir = NULL;
-    novo->fb = 0;               /* todo no nasce com fb igual a 0, pois e uma folha*/
-    return novo;
+    folha->esq = NULL;           /* todo no nasce folha */
+    folha->dir = NULL;
+    folha->fb = 0;               /* todo no nasce com fb igual a 0, pois e uma folha*/
+    folha->dados = al;
+    return folha;
 }
 
 void liberar(Arvore *raiz) {
@@ -41,8 +42,8 @@ void liberar(Arvore *raiz) {
 void liberar_no(No *no) {
     if (no == NULL)
         return;
-    liberar(no->esq);
-    liberar(no->dir);
+    liberar_no(no->esq);
+    liberar_no(no->dir);
     free(no);                 /* o no e liberado por ultimo */
 }
 
@@ -103,24 +104,39 @@ int buscarMaximo(No *raiz, struct aluno *al) {
 
 int inserir(Arvore *raiz, struct aluno al) {
     if (raiz == NULL) return 0;
-    int flag = 0;
+    int flag = 0, inseriu = 1;
 
-    inserir_no(raiz, al, &flag);
+    inserir_no(raiz, al, &flag, &inseriu);
+
+    if (inseriu) {
+        return 1;
+    } else {
+        return 0;
+    }
 }
 
-void inserir_no(No **raiz, struct aluno al, int *flag) {
+void inserir_no(No **raiz, struct aluno al, int *flag, int *inseriu) {
     if (*raiz == NULL) {
         *raiz = criarNo(al);
         *flag = 0;
         return;
+    } else if ((*raiz)->dados.matricula == al.matricula) {
+        *inseriu = 0;
+        return;
     } else if (al.matricula < (*raiz)->dados.matricula) {
-        inserir_no(&(*raiz)->esq, al, flag);
+        inserir_no(&(*raiz)->esq, al, flag, inseriu);
+        if (!(*inseriu)) {
+            return;
+        }
         if (*flag == 0) {
             (*raiz)->fb -= 1;
         }
 
     } else if (al.matricula > (*raiz)->dados.matricula) {
-        inserir_no(&(*raiz)->dir, al, flag);
+        inserir_no(&(*raiz)->dir, al, flag, inseriu);
+        if (!(*inseriu)) {
+            return;
+        }
         if (*flag == 0) {
             (*raiz)->fb += 1;
         }
@@ -137,10 +153,74 @@ void inserir_no(No **raiz, struct aluno al, int *flag) {
 
 /* ---------------- remocao ---------------- */
 
+// No* remove_no(No *raiz, int mat, int *flag) {
+//     if (raiz == NULL)
+//         return NULL;            /* chave ausente */
+//     if (mat < raiz->dados.matricula)
+//         raiz->esq = remove_no(raiz->esq, mat);
+//     else if (mat > raiz->dados.matricula)
+//         raiz->dir = remove_no(raiz->dir, mat);
+//     else
+//         raiz = removerRaiz(raiz);   /* chave encontrada */
+//     return raiz;
+// }
+
+void remover_no(No **raiz, int mat, int *flag, int *removeu) {
+    if ((*raiz) == NULL) {
+        *removeu = 0;
+        return;
+    } else if (mat < (*raiz)->dados.matricula) {
+        if ((*raiz)->esq->dados.matricula == mat) {
+            (*raiz)->esq = removerRaiz((*raiz)->esq, flag, removeu);
+        } else {
+            remover_no(&(*raiz)->esq, mat, flag, removeu);
+        }
+        if (!(*removeu)) {
+            return;
+        }
+        if (flag == 0) {
+            (*raiz)->fb++;
+        }
+    } else if (mat > (*raiz)->dados.matricula) {
+        if ((*raiz)->dir->dados.matricula == mat) {
+            (*raiz)->dir = removerRaiz((*raiz)->dir, flag, removeu);
+        } else {
+            remover_no(&(*raiz)->dir, mat, flag, removeu);
+        }
+        
+        if (!(*removeu)) {
+            return;
+        }
+        if (flag == 0) {
+            (*raiz)->fb--;
+        }
+    }
+
+    rotacionar_sub_arvore((*raiz));
+
+    if (*flag == 0 && (*raiz)->fb != 0) {
+        *flag = 1;
+    }
+}
+
+int remover(Arvore *raiz, int mat) {
+    if (raiz == NULL || (*raiz) == NULL) return 0;
+    int flag = 0, removeu = 1;
+
+    remover_no(raiz, mat, &flag, &removeu);
+    if (removeu) {
+        return 1;
+    } else {
+        return 0;
+    }
+
+}
+
 /* Remove o proprio no recebido e devolve quem ocupa o seu
    lugar. Funcao auxiliar, visivel apenas neste arquivo. */
-static No* removerRaiz(No *no) {
-    No *filho, *suc;
+No* removerRaiz(No *no, int *flag, int *removeu) {
+    No *filho;
+    struct aluno suc;
     if (no->esq == NULL) {      /* folha ou so filho direito */
         filho = no->dir;
         free(no);
@@ -151,22 +231,15 @@ static No* removerRaiz(No *no) {
         free(no);
         return filho;
     }
-    suc = minimo(no->dir);      /* dois filhos: sucessor */
-    no->chave = suc->chave;
-    no->dir = remover(no->dir, suc->chave);
-    return no;
-}
-
-No* remover(No *raiz, int chave) {
-    if (raiz == NULL)
-        return NULL;            /* chave ausente */
-    if (chave < raiz->chave)
-        raiz->esq = remover(raiz->esq, chave);
-    else if (chave > raiz->chave)
-        raiz->dir = remover(raiz->dir, chave);
-    else
-        raiz = removerRaiz(raiz);   /* chave encontrada */
-    return raiz;
+    if (buscarMinimo(no->dir, &suc)) { /* dois filhos: sucessor */
+        no->dados = suc;
+        remover_no(&(no->dir), suc.matricula, flag, removeu);
+        return no;
+    } else {
+        *removeu = 0;
+        return no;
+    }     
+    
 }
 
 /* ---------------- percursos e medidas ---------------- */
@@ -198,7 +271,7 @@ int altura(No *raiz) {
     return hd + 1;
 }
 
-// Funcoes de rotacoes:
+// Funcoes de rotacoes (Visiveis apenas no arquivo .c):
 
 No* rotaciona_para_esquerda(No *pai) {
     No* novoPai = pai->dir;
@@ -215,7 +288,7 @@ No* rotaciona_para_direita(No *pai) {
 }
 
 No* rotacionar_sub_arvore(No *pai) {
-    No *filho;
+    No *filho, *neto;
     if (pai->fb == -2) {
         filho = pai->esq;
         if (filho->fb == -1) {
@@ -226,11 +299,22 @@ No* rotacionar_sub_arvore(No *pai) {
             pai->fb = -1;
             filho->fb = 1;
             pai = rotaciona_para_direita(pai);
-        } else {
-            pai->fb = 0;
-            filho->fb = 0;              // Lembrar que aqui depende do fb do neto
-            filho = rotaciona_para_direita(filho);
-            pai = rotaciona_para_esquerda(pai);
+        } else if (filho->fb == 1) {
+            neto = filho->dir;
+            if (neto->fb == -1) {
+                pai->fb = 1;
+                filho->fb = 0;
+                neto->fb = 0;
+            } else if (neto->fb == 0) {
+                pai->fb = 0;
+                filho->fb = -1; 
+            } else if (neto->fb == 1) {
+                pai->fb = 0;
+                filho->fb = -1;
+                neto->fb = 0; 
+            }
+            filho = rotaciona_para_esquerda(filho);
+            pai = rotaciona_para_direita(pai);
         }
     } else if (pai->fb == 2) {
         filho = pai->dir;
@@ -242,11 +326,22 @@ No* rotacionar_sub_arvore(No *pai) {
             pai->fb = 1;
             filho->fb = -1;
             pai = rotaciona_para_esquerda(pai);
-        } else {
-            pai->fb = 0;
-            filho->fb = 0;
-            filho = rotaciona_para_esquerda(filho);
-            pai = rotaciona_para_direita(pai);
+        } else if (filho->fb == -1) {
+            neto = filho->esq;
+            if (neto->fb == -1) {
+                pai->fb = 0;
+                filho->fb = 1;
+                neto->fb = 0;
+            } else if (neto->fb == 0) {
+                pai->fb = 0;
+                filho->fb = 0; 
+            } else if (neto->fb == 1) {
+                pai->fb = -1;
+                filho->fb = 0;
+                neto->fb = 0; 
+            }
+            filho = rotaciona_para_direita(filho);
+            pai = rotaciona_para_esquerda(pai);
         }
     }
 

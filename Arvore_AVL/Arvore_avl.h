@@ -40,43 +40,34 @@ typedef struct No* Arvore;
 
 /* --- criacao e destruicao ---------------------------------- */
 
+Arvore* criar_Arvore();
+
 /* Aloca um no folha com a chave dada; NULL se o malloc falhar. */
-No* criarNo(int chave);
+No* criarNo(struct aluno al);
 
 /* Libera todos os nos em pos-ordem. Depois da chamada, quem
    chamou deve fazer raiz = NULL. Custo O(n). */
-void liberar(No *raiz);
+void liberar(Arvore *raiz);
 
 /* --- consulta: custo O(h), um no por nivel ------------------- */
 
-/* Devolve o no com a chave, ou NULL se ela nao estiver na
-   arvore. Versao iterativa (sem pilha de execucao). */
-No* buscar(No *raiz, int chave);
+/* Busca o aluno com a matricula passada e copia para a variael "al".
+   Retorna 1 se achou e 0 caso contrario. Custo O(h)*/
+int buscar(Arvore* raiz, int mat, struct aluno *al);
 
-/* Mesma busca, na forma recursiva. */
-No* buscarRec(No *raiz, int chave);
+/* Copia para a variavel "al" o aluno com a menor matricula da sub-arvore.
+   Retorna 1 se a arvore nao for vazia e nao nula e 0 caso contrario (nesse caso, nao ha copia do aluno) */
+int minimo(Arvore *raiz, struct aluno *al);
 
-/* No com a menor / maior chave. Exigem raiz != NULL. */
-No* minimo(No *raiz);
-No* maximo(No *raiz);
+/* Copia para a variavel "al" o aluno com a maior matricula da sub-arvore.
+   Retorna 1 se a arvore nao for vazia e nao nula e 0 caso contrario (nesse caso, nao ha copia do aluno) */
+int maximo(Arvore *raiz, struct aluno *al);
 
-/* --- alteracao: custo O(h) ---------------------------------- */
+/* --- insercao ----------------------------------------------- */
+int inserir(Arvore *raiz, struct aluno al);
 
-/* Insere a chave como uma nova folha e devolve a raiz da
-   subarvore. Se o malloc falhar, a arvore fica inalterada.
-   Uso: raiz = inserir(raiz, chave); */
-No* inserir(No *raiz, int chave);
-
-/* Mesma insercao com ponteiro para ponteiro, a forma usada nos
-   TADs das listas. Devolve 1 se inseriu, 0 se a chave ja
-   existia ou se faltou memoria. Uso: inserir2(&raiz, chave); */
-int inserir2(No **raiz, int chave);
-
-/* Remove a chave (se existir) e devolve a raiz da subarvore.
-   Tres casos: folha, um filho, dois filhos (copia o sucessor,
-   o minimo da subarvore direita, e remove o sucessor).
-   Uso: raiz = remover(raiz, chave); */
-No* remover(No *raiz, int chave);
+/* --- remocao ------------------------------------------------ */
+int remover(Arvore *raiz, int mat);
 
 /* --- percursos e medidas: custo O(n) ------------------------ */
 
