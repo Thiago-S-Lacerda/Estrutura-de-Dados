@@ -4,7 +4,7 @@
 
 void menu();
 
-/* Verifica todas as funções gerais implementadas na lista*/
+/* Verifica todas as funções gerais implementadas na arvore*/
 void caso4(Arvore *arv, struct aluno *al);
 
 /* Cria Um aluno e escreve na variável passada*/

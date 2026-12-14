@@ -1,5 +1,7 @@
 CC     = gcc
-CFLAGS = -Wall -Wextra -std=c11 -g -I.
+CFLAGS = -Wall -Wextra -std=c11 -g -Iinclude
+
+HEADERS = include/Arvore_avl.h include/menu.h
 
 all: programa
 
@@ -11,14 +13,16 @@ build/programa: build/main.o build/Arvore_avl.o build/menu.o
 build:
 	mkdir -p build
 
-build/main.o: main.c Arvore_avl.h menu.h
-	$(CC) $(CFLAGS) -c main.c -o build/main.o
+build/main.o: src/main.c $(HEADERS)
+	$(CC) $(CFLAGS) -c src/main.c -o build/main.o
 
-build/Arvore_avl.o: Arvore_avl.c Arvore_avl.h
-	$(CC) $(CFLAGS) -c Arvore_avl.c -o build/Arvore_avl.o
+build/Arvore_avl.o: src/Arvore_avl.c $(HEADERS)
+	$(CC) $(CFLAGS) -c src/Arvore_avl.c -o build/Arvore_avl.o
 
-build/menu.o: menu.c menu.h Arvore_avl.h
-	$(CC) $(CFLAGS) -c menu.c -o build/menu.o
+build/menu.o: src/menu.c $(HEADERS)
+	$(CC) $(CFLAGS) -c src/menu.c -o build/menu.o
 
 clean:
 	rm -rf build
+
+.PHONY: all programa clean

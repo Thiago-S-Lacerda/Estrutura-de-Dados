@@ -36,6 +36,9 @@ void menu() {
                 printf("\033[2J\033[H");
                 if (!inserir(arv, a)) {
                     printf("Nao foi possivel inserir o aluno na arvore.\n");
+                } else {
+                    printf("\nArvore apos a insercao:\n");
+                    imprimir_arvore(arv);
                 }
                 break;
             case 2:
@@ -44,7 +47,10 @@ void menu() {
                 scanf("%d", &mat);
                 if (!remover(arv, mat)) {
                     printf("Nao foi possivel remover da arvore\n");
-                }   
+                } else {
+                    printf("\nArvore apos a remocao:\n");
+                    imprimir_arvore(arv);
+                }
                 break;
             case 3:
                 printf("\033[2J\033[H");
@@ -94,9 +100,9 @@ void caso4(Arvore *arv, struct aluno *al) {
     switch (resp) {
         case 1:
             printf("\033[2J\033[H");
-            tam = 1;
+            tam = tamanho(arv);
             if (tam != -1) {
-                printf("Tamanho da arvore: %d (teste)\n", tam);
+                printf("Tamanho da arvore: %d\n", tam);
             } else {
                 printf("Arvore nao existe\n");
             }
