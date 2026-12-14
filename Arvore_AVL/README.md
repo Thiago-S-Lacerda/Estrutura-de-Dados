@@ -7,7 +7,7 @@ Projeto final da disciplina de **Estrutura de Dados I (UFPB, 2026.2)**: uma árv
 | **Aluno** | Thiago Santos de Lacerda |
 | **Matrícula** | 20250019616 |
 | **Algoritmo escolhido** | Algoritmo 11 — Árvore AVL |
-| **Vídeo** | [LINK DO VÍDEO] |
+| **Vídeo** | [LINK DO VÍDEO](https://drive.google.com/drive/folders/1Li10BllF75xfSiT7E2V-oO3JOw3RoSnZ?usp=sharing) |
 
 ---
 
